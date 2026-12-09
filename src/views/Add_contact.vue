@@ -85,7 +85,7 @@ export default {
     async addData() {
       try {
         const res = await fetch(
-          "http://localhost/week3_41970137/php_api/add_contact.php",
+          "http://localhost/week3_68702319/week3_68702319/php_api/add_contact.php",
           {
             method: "POST",
             headers: {

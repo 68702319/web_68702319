@@ -5,95 +5,81 @@ header("Content-Type: application/json; charset=UTF-8");
 try {
     $method = $_SERVER['REQUEST_METHOD'];
 
-    // ✅ ดึงข้อมูลลูกค้าทั้งหมด
     if ($method === "GET") {
-        $stmt = $conn->prepare("SELECT * FROM customers ORDER BY customer_id DESC");
+        $stmt = $conn->prepare("SELECT * FROM contacts ORDER BY contact_id DESC");
         $stmt->execute();
         $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(["success" => true, "data" => $result]);
     }
 
-    // ✅ เพิ่มข้อมูลลูกค้า
     elseif ($method === "POST") {
-        // ตรวจสอบว่าข้อมูลมาจาก JSON หรือ form-data
         $contentType = $_SERVER["CONTENT_TYPE"] ?? '';
-
         if (stripos($contentType, "application/json") !== false) {
             $data = json_decode(file_get_contents("php://input"), true);
         } else {
             $data = $_POST;
         }
 
-        // ตรวจสอบค่าว่าง
-        if (empty($data["firstName"]) || empty($data["lastName"]) || empty($data["phone"]) || empty($data["username"]) || empty($data["password"])) {
+        if (empty($data["subject"]) || empty($data["detail"]) || empty($data["fullname"]) || empty($data["email"])) {
             echo json_encode(["success" => false, "message" => "กรุณากรอกข้อมูลให้ครบ"]);
             exit;
         }
 
+        $stmt = $conn->prepare("INSERT INTO contacts (subject, detail, fullname, email)
+                                VALUES (:subject, :detail, :fullname, :email)");
+        $stmt->execute([
+            ":subject" => $data["subject"],
+            ":detail" => $data["detail"],
+            ":fullname" => $data["fullname"],
+            ":email" => $data["email"]
+        ]);
 
-        // เพิ่มข้อมูลลูกค้า
-        $stmt = $conn->prepare("INSERT INTO customers (firstName, lastName, phone, username, password)
-                                VALUES (:firstName, :lastName, :phone, :username, :password)");
-
-        $stmt->bindParam(":firstName", $data["firstName"]);
-        $stmt->bindParam(":lastName", $data["lastName"]);
-        $stmt->bindParam(":phone", $data["phone"]);
-        $stmt->bindParam(":username", $data["username"]);
-        $stmt->bindParam(":password", $password_hash);
-
-        if ($stmt->execute()) {
-            echo json_encode(["success" => true, "message" => "เพิ่มข้อมูลลูกค้าเรียบร้อย"]);
+        if ($stmt->rowCount() === 1) {
+            echo json_encode(["success" => true, "message" => "เพิ่มข้อมูลติดต่อเรียบร้อย"]);
         } else {
-            echo json_encode(["success" => false, "message" => "ไม่สามารถเพิ่มข้อมูลลูกค้าได้"]);
+            echo json_encode(["success" => false, "message" => "ไม่สามารถเพิ่มข้อมูลติดต่อได้"]);
         }
     }
 
-    // ✅ แก้ไขข้อมูล
     elseif ($method === "PUT") {
         $data = json_decode(file_get_contents("php://input"), true);
 
-        if (!isset($data["customer_id"])) {
-            echo json_encode(["success" => false, "message" => "ไม่พบค่า customer_id"]);
+        if (!isset($data["contact_id"])) {
+            echo json_encode(["success" => false, "message" => "ไม่พบค่า contact_id"]);
             exit;
         }
 
-        $customer_id = intval($data["customer_id"]);
+        $stmt = $conn->prepare("UPDATE contacts
+                                SET subject = :subject,
+                                    detail = :detail,
+                                    fullname = :fullname,
+                                    email = :email
+                                WHERE contact_id = :id");
+        $success = $stmt->execute([
+            ":subject" => $data["subject"],
+            ":detail" => $data["detail"],
+            ":fullname" => $data["fullname"],
+            ":email" => $data["email"],
+            ":id" => intval($data["contact_id"])
+        ]);
 
-            $sql = "UPDATE customers 
-                    SET firstName = :firstName, 
-                        lastName = :lastName, 
-                        phone = :phone, 
-                        username = :username
-                    WHERE customer_id = :id";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(":firstName", $data["firstName"]);
-        $stmt->bindParam(":lastName", $data["lastName"]);
-        $stmt->bindParam(":phone", $data["phone"]);
-        $stmt->bindParam(":username", $data["username"]);
-        if (!empty($data["password"])) {
-            $stmt->bindParam(":password", $password_hash);
-        }
-        $stmt->bindParam(":id", $customer_id, PDO::PARAM_INT);
-
-        if ($stmt->execute()) {
+        if ($success) {
             echo json_encode(["success" => true, "message" => "แก้ไขข้อมูลเรียบร้อย"]);
         } else {
             echo json_encode(["success" => false, "message" => "ไม่สามารถแก้ไขข้อมูลได้"]);
         }
     }
 
-    // ✅ ลบข้อมูล
     elseif ($method === "DELETE") {
         $data = json_decode(file_get_contents("php://input"), true);
 
-        if (!isset($data["customer_id"])) {
-            echo json_encode(["success" => false, "message" => "ไม่พบค่า customer_id"]);
+        if (!isset($data["contact_id"])) {
+            echo json_encode(["success" => false, "message" => "ไม่พบค่า contact_id"]);
             exit;
         }
 
-        $stmt = $conn->prepare("DELETE FROM customers WHERE customer_id = :id");
-        $stmt->bindParam(":id", $data["customer_id"], PDO::PARAM_INT);
+        $stmt = $conn->prepare("DELETE FROM contacts WHERE contact_id = :id");
+        $stmt->bindParam(":id", $data["contact_id"], PDO::PARAM_INT);
 
         if ($stmt->execute()) {
             echo json_encode(["success" => true, "message" => "ลบข้อมูลเรียบร้อย"]);

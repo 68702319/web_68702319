@@ -6,16 +6,16 @@
       <button class="btn btn-primary" @click="openAddModal">Add+</button>
     </div>
 
-    <table class="table table-bordered table-striped">
-      <thead class="table-primary">
+    <table class="table table-bordered table-striped align-middle">
+      <thead>
         <tr>
-          <th>ID</th>
-          <th>ชื่อสินค้า</th>
-          <th>รายละเอียด</th>
-          <th>ราคา</th>
-          <th>จำนวน</th>
-          <th>รูปภาพ</th>
-          <th>การจัดการ</th>
+          <th class="text-nowrap" style="width: 55px;">ID</th>
+          <th style="width: 25%;">ชื่อสินค้า</th>
+          <th style="width: 35%;">รายละเอียด</th>
+          <th style="width: 100px;">ราคา</th>
+          <th style="width: 75px;">จำนวน</th>
+          <th style="width: 130px;">รูปภาพ</th>
+          <th style="width: 125px;">การจัดการ</th>
         </tr>
       </thead>
       <tbody>
@@ -23,14 +23,16 @@
           <td>{{ product.product_id }}</td>
           <td>{{ product.product_name }}</td>
           <td>{{ product.description }}</td>
-          <td>{{ product.price }}</td>
+          <td>{{ Number(product.price).toFixed(2) }}</td>
           <td>{{ product.stock }}</td>
           <td>
             <img
               v-if="product.image"
-              :src="'http://localhost/week3_41970137/php_api/uploads/' + product.image"
-              width="100"
+              :src="'http://localhost/week3_68702319/week3_68702319/php_api/uploads/' + product.image"
+              :alt="product.product_name"
+              class="product-image"
             />
+            <span v-else class="text-muted">ไม่มีรูปภาพ</span>
           </td>
           <td>
             <button class="btn btn-warning btn-sm me-2" @click="openEditModal(product)">
@@ -87,7 +89,7 @@
   <div v-if="isEditMode && editForm.image">
     <p class="mt-2">รูปเดิม:</p>
     <img
-      :src="'http://localhost/week3_41970137/php_api/uploads/' + editForm.image"
+      :src="'http://localhost/week3_68702319/week3_68702319/php_api/uploads/' + editForm.image"
       width="100"
     />
   </div>
@@ -131,7 +133,7 @@ export default {
     // โหลดข้อมูลสินค้า
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_product.php");
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_product.php");
         const data = await res.json();
         products.value = data.success ? data.data : [];
       } catch (err) {
@@ -189,7 +191,7 @@ const openAddModal = () => {
       if (newImageFile.value) formData.append("image", newImageFile.value);
 
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_product.php", {
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_product.php", {
           method: "POST",
           body: formData
         });
@@ -215,7 +217,7 @@ const openAddModal = () => {
       formData.append("product_id", id);
 
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_product.php", {
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_product.php", {
           method: "POST",
           body: formData
         });
@@ -248,3 +250,22 @@ const openAddModal = () => {
   }
 };
 </script>
+
+<style scoped>
+.table thead th {
+  background-color: #cfe2ff;
+  border-bottom: 1px solid #adb5bd;
+}
+
+.product-image {
+  width: 100px;
+  height: 130px;
+  object-fit: contain;
+  border: 1px solid #adb5bd;
+  background: #fff;
+}
+
+.table td {
+  font-size: 0.95rem;
+}
+</style>

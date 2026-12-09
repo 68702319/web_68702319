@@ -9,7 +9,7 @@ try {
 
     if ($method === "GET") {
         // ✅ ดึงข้อมูลลูกค้าทั้งหมด
-        $stmt = $conn->prepare("SELECT * FROM employee ORDER BY emp_id ");
+        $stmt = $conn->prepare("SELECT emp_id, firstName, lastName, phone, username FROM employee ORDER BY emp_id");
         $stmt->execute();
         $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

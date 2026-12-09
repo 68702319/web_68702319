@@ -7,7 +7,7 @@ try {
 
     // ✅ ดึงข้อมูลพนักงานทั้งหมด
     if ($method === "GET") {
-        $stmt = $conn->prepare("SELECT * FROM employee ORDER BY emp_id DESC");
+        $stmt = $conn->prepare("SELECT emp_id, firstName, lastName, phone, username FROM employee ORDER BY emp_id DESC");
         $stmt->execute();
         $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(["success" => true, "data" => $result]);

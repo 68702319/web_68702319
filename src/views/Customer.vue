@@ -73,7 +73,7 @@ export default {
     const fetchdata = async () => {
       try {
         // เรียก API (PHP)
-        const response = await fetch("http://localhost/week3_41970137/php_api/show_customer.php");
+        const response = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/show_customer.php");
 
 
         // ตรวจสอบว่าการเรียกสำเร็จหรือไม่
@@ -111,7 +111,7 @@ const deleteCustomer = async (id) => {
   if (!confirm("คุณต้องการลบข้อมูลนี้ใช่หรือไม่?")) return;
 
   try {
-    const response = await fetch("http://localhost/week3_41970137/php_api/api_customer.php", {
+    const response = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_customer.php", {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json"

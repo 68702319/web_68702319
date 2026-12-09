@@ -28,7 +28,7 @@
           <td>
             <img
               v-if="asset.image"
-              :src="'http://localhost/week3_41970137/php_api/uploads/' + asset.image"
+              :src="'http://localhost/week3_68702319/week3_68702319/php_api/uploads/' + asset.image"
               width="100"
             />
           </td>
@@ -87,7 +87,7 @@
   <div v-if="isEditMode && editForm.image">
     <p class="mt-2">รูปเดิม:</p>
     <img
-      :src="'http://localhost/week3_41970137/php_api/uploads/' + editForm.image"
+      :src="'http://localhost/week3_68702319/week3_68702319/php_api/uploads/' + editForm.image"
       width="100"
     />
   </div>
@@ -131,7 +131,7 @@ export default {
     // โหลดข้อมูลครุภัณฑ์
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_asset.php");
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_asset.php");
         const data = await res.json();
         assets.value = data.success ? data.data : [];
       } catch (err) {
@@ -189,7 +189,7 @@ const openAddModal = () => {
       if (newImageFile.value) formData.append("image", newImageFile.value);
 
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_asset.php", {
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_asset.php", {
           method: "POST",
           body: formData
         });
@@ -215,7 +215,7 @@ const openAddModal = () => {
       formData.append("asset_id", id);
 
       try {
-        const res = await fetch("http://localhost/week3_41970137/php_api/api_asset.php", {
+        const res = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_asset.php", {
           method: "POST",
           body: formData
         });

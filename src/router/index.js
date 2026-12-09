@@ -64,7 +64,8 @@ const routes = [
    {
     path: '/show_product',
     name: 'show_product',
-    component: () => import( '../views/Show_product.vue')
+     component: () => import( '../views/Product.vue'),
+     meta: { requiresAuth: true }
   },
    {
     path: '/asset',

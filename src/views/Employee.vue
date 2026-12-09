@@ -12,7 +12,7 @@
       <thead class="table-dark">
         <tr>
           <th>ลำดับที่</th>        <!-- index -->
-          <th>รหัสลูกค้า</th>     <!-- customer_id -->
+          <th>รหัสพนักงาน</th>
           <th>ชื่อ</th>            <!-- firstName -->
           <th>นามสกุล</th>        <!-- lastName -->
           <th>เบอร์โทร</th>       <!-- phone -->
@@ -25,11 +25,11 @@
         <!-- วนลูปข้อมูล employees -->
         <tr v-for="(item,index) in employees" :key="item.emp_id">
           <td>{{ index + 1 }}</td>       <!-- แสดงลำดับที่ (เริ่มจาก 1) -->
-          <td>{{ item.emp_id }}</td> <!-- รหัสลูกค้า -->
-          <td>{{ item.firstName }}</td>   <!-- ชื่อ -->
-          <td>{{ item.lastName }}</td>    <!-- นามสกุล -->
-          <td>{{ item.phone }}</td>       <!-- เบอร์โทร -->
-          <td>{{ item.username }}</td>    <!-- ชื่อผู้ใช้ -->
+          <td>{{ item.emp_id }}</td>
+          <td>{{ item.firstName }}</td>
+          <td>{{ item.lastName }}</td>
+          <td>{{ item.phone }}</td>
+          <td>{{ item.username }}</td>
           <td>
             <button class="btn btn-danger btn-sm" @click="deleteEmployee(item.emp_id)">ลบ</button>
           </td>
@@ -72,16 +72,17 @@ export default {
     // -----------------------------
     const fetchdata = async () => {
       try {
-        // เรียก API (PHP)
-        const response = await fetch("http://localhost/week3_41970137/php_api/show_employee.php");
+        const response = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_employee.php");
 
-        // ตรวจสอบว่าการเรียกสำเร็จหรือไม่
         if (!response.ok) {
           throw new Error("ไม่สามารถดึงข้อมูลได้");
         }
 
-        // แปลง response เป็น JSON
-        employees.value = await response.json();
+        const result = await response.json();
+        if (!result.success) {
+          throw new Error(result.message || "ไม่สามารถดึงข้อมูลพนักงานได้");
+        }
+        employees.value = result.data;
 
       } catch (err) {
         // ถ้า error ให้เก็บข้อความไว้แสดง
@@ -105,7 +106,7 @@ const deleteEmployee = async (id) => {
   if (!confirm("คุณต้องการลบข้อมูลนี้ใช่หรือไม่?")) return;
 
   try {
-    const response = await fetch("http://localhost/week3_41970137/php_api/api_employee.php", {
+    const response = await fetch("http://localhost/week3_68702319/week3_68702319/php_api/api_employee.php", {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json"
